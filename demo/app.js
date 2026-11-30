@@ -31,8 +31,9 @@ function selectMode(next) {
     }
   } else {
     video.poster = next === "drive" ? "../viewer/report-night/stills/112-generative.jpg" : "";
-    video.src = next === "drive" ? "../viewer/screenshots/photo/sky-fix/run-demo-105-120.mp4" :
+    const path = next === "drive" ? "../viewer/screenshots/photo/sky-fix/run-demo-105-120.mp4" :
       "../pipeline/genfill/report-clip/clip-" + segment.value + "-side-by-side.mp4";
+    video.src = typeof replaySource === "function" ? replaySource(path) : path;
   }
 }
 function makeRenderer() {
