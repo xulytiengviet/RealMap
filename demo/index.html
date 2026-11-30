@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RealMap · Reality View</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101618;color:#eaf1ed;font:16px/1.5 "Segoe UI",sans-serif}
+header,main,footer{max-width:1380px;margin:auto;padding:20px clamp(16px,4vw,60px)}
+header{border-bottom:1px solid #374347;display:flex;align-items:center;justify-content:space-between}header strong{font-size:25px;letter-spacing:-1px}
+a{color:#88dfc5}header a,footer{font-size:14px}h1{font-size:clamp(30px,4vw,60px);letter-spacing:-.055em;line-height:1.06;margin:14px 0 8px}
+p{color:#adbfba;margin:8px 0 20px}article{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,265px);gap:22px}
+.stage{background:#070e10;border:1px solid #364447;border-radius:14px;overflow:hidden;display:grid;align-content:center;position:relative;aspect-ratio:16/10}
+video,canvas{width:100%;display:block}canvas{height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}aside{border-top:1px solid #435155}h2{font-size:16px;margin:18px 0 12px}button,select{color:inherit;background:#202a2d;border:1px solid #425054;border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer}
+nav button{width:100%;text-align:left;margin-bottom:6px}button[aria-pressed=true]{background:#a8efd7;color:#142e26;border-color:#a8efd7}button:focus-visible,select:focus-visible{outline:3px solid #f1bd67}
+label{display:block;margin:15px 0 5px;color:#b9c9c5}select{width:100%}aside p{margin-top:14px;font-size:14px}footer{color:#9aaba5}[hidden]{display:none!important}
+@media(max-width:760px){article{grid-template-columns:1fr}nav{display:flex;gap:5px}nav button{font-size:14px;text-align:center}aside h2{margin-top:8px}}
+</style>
+<header><strong>RealMap</strong><a href="https://github.com/xulytiengviet/RealMap">Mã nguồn ↗</a></header>
+<main><h1>Reality View</h1><p>Khám phá chuyến lái Model 3 qua ảnh camera, hình học 3D và ảnh tái tạo.</p>
+<article><section class="stage" aria-label="Khung quan sát">
+<video controls playsinline preload="metadata" poster="../viewer/report-night/stills/112-generative.jpg"></video>
+<canvas hidden aria-label="Đám mây điểm màu tại giây 112. Dùng thanh góc xoay và thu phóng bên cạnh."></canvas>
+</section><aside><h2>Góc quan sát</h2><nav>
+<button data-mode="drive">Bám theo xe</button><button data-mode="pair">Đối chiếu ảnh</button><button data-mode="cloud">Khảo sát 3D</button></nav>
+<div id="segments" hidden><label for="segment">Thời gian trong chuyến lái</label><select id="segment">
+<option value="093-140">93–140 giây</option><option value="190-215">190–215 giây</option><option value="296-330">296–330 giây</option></select></div>
+<div id="orbit" hidden><label for="yaw">Góc xoay ngang</label><input id="yaw" type="range" min="-50" max="50" value="0"><label for="zoom">Khoảng cách quan sát</label><input id="zoom" type="range" min="8" max="30" value="16"><br><button id="reset">Về góc ban đầu</button></div>
+<p id="hint" aria-live="polite"></p></aside></article></main>
+<footer>Dữ liệu và kết quả dựng cảnh từ dashsplat · Ryan Vogel. Bản demo nghiên cứu độc lập.</footer>
+<script src="sample.js"></script><script src="app.js"></script>
+</html>
