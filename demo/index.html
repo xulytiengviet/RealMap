@@ -9,11 +9,11 @@ header{border-bottom:1px solid #374347;display:flex;align-items:center;justify-c
 a{color:#88dfc5}header a,footer{font-size:14px}h1{font-size:clamp(30px,4vw,60px);letter-spacing:-.055em;line-height:1.06;margin:14px 0 8px}
 p{color:#adbfba;margin:8px 0 20px}article{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,265px);gap:22px}
 .stage{background:#070e10;border:1px solid #364447;border-radius:14px;overflow:hidden;display:grid;align-content:center;position:relative;aspect-ratio:16/10}
-video,canvas{width:100%;display:block}canvas{height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}aside{border-top:1px solid #435155}h2{font-size:16px;margin:18px 0 12px}button,select{color:inherit;background:#202a2d;border:1px solid #425054;border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer}
+video,.stage canvas{width:100%;display:block}.stage canvas{height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}aside{border-top:1px solid #435155}h2{font-size:16px;margin:18px 0 12px}button,select{color:inherit;background:#202a2d;border:1px solid #425054;border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer}
 nav button{width:100%;text-align:left;margin-bottom:6px}button[aria-pressed=true]{background:#a8efd7;color:#142e26;border-color:#a8efd7}button:focus-visible,select:focus-visible{outline:3px solid #f1bd67}
 label{display:block;margin:15px 0 5px;color:#b9c9c5}select{width:100%}aside p{margin-top:14px;font-size:14px}footer{color:#9aaba5}[hidden]{display:none!important}
 @media(max-width:760px){article{grid-template-columns:1fr}nav{display:flex;gap:5px}nav button{font-size:14px;text-align:center}aside h2{margin-top:8px}}
-</style>
+details{margin:20px 0;border-top:1px solid #435155;padding-top:12px}summary{cursor:pointer;font-weight:600}#trip-video{max-width:800px;margin-top:12px}#trip-track{background:#172023;max-width:100%;height:auto}#trip-fields{font-variant-numeric:tabular-nums}li{margin:8px 0}input[type=file]{max-width:100%}</style>
 <header><strong>RealMap</strong><a href="https://github.com/xulytiengviet/RealMap">Mã nguồn ↗</a></header>
 <main><h1>Reality View</h1><p>Khám phá chuyến lái Model 3 qua ảnh camera, hình học 3D và ảnh tái tạo.</p>
 <article><section class="stage" aria-label="Khung quan sát">
@@ -24,7 +24,15 @@ label{display:block;margin:15px 0 5px;color:#b9c9c5}select{width:100%}aside p{ma
 <div id="segments" hidden><label for="segment">Thời gian trong chuyến lái</label><select id="segment">
 <option value="093-140">93–140 giây</option><option value="190-215">190–215 giây</option><option value="296-330">296–330 giây</option></select></div>
 <div id="orbit" hidden><label for="yaw">Góc xoay ngang</label><input id="yaw" type="range" min="-50" max="50" value="0"><label for="zoom">Khoảng cách quan sát</label><input id="zoom" type="range" min="8" max="30" value="16"><br><button id="reset">Về góc ban đầu</button></div>
-<p id="hint" aria-live="polite"></p></aside></article></main>
+<p id="hint" aria-live="polite"></p></aside></article>
+<details open><summary>Kiểm tra chuyến xe của bạn</summary>
+<p>Chọn các clip MP4 và bảng telemetry tương ứng do pipeline ingest xuất. Có thể bắt đầu bằng một camera. Dữ liệu được đọc ngay trên thiết bị.</p>
+<label for="trip-files">Video gốc (ví dụ 2026-01-01_08-00-00-front.mp4)</label>
+<input id="trip-files" type="file" multiple accept=".mp4"><label for="trip-tables">Bảng thời gian trong drive/cams/ (ví dụ front.json)</label><input id="trip-tables" type="file" multiple accept=".json">
+<p id="trip-coverage"></p><label for="trip-camera">Đoạn phim và camera</label><select id="trip-camera" disabled></select>
+<p id="trip-status" role="status"></p><video id="trip-video" controls playsinline hidden></video><p id="trip-fields"></p>
+<canvas id="trip-track" width="480" height="160" hidden aria-label="Quỹ đạo của đoạn phim từ ego_x và ego_y, hướng bắc ở trên"></canvas>
+</details><details><summary>Bảy công đoạn và số đo trên chuyến mẫu</summary><ol><li><strong>Đầu vào</strong> · Sáu luồng H.264 và telemetry SEI. Dùng bảng từng camera để đối chiếu thời gian, tốc độ và GPS. <a href="https://github.com/xulytiengviet/RealMap/blob/main/pipeline/ingest/ingest.py">Nguồn</a></li><li><strong>Hiệu chuẩn</strong> · Ước lượng tiêu cự, méo ống kính, tư thế lắp và lệch thời gian. Sai số tái chiếu trên các điểm phù hợp của bộ mẫu khoảng 0,81–0,97 px. Kiểm tra tỷ lệ trên đoạn giữ riêng lệch 2,14%. <a href="https://github.com/xulytiengviet/RealMap/blob/main/pipeline/calib/REPORT.md">Nguồn</a></li><li><strong>Tư thế 6-DoF</strong> · Hợp nhất ảnh và telemetry. Báo cáo toàn hành trình 3,3 km ghi nhận sai số tái chiếu 1,5–1,8 px. <a href="https://github.com/xulytiengviet/RealMap/blob/main/pipeline/poses/REPORT.md">Nguồn</a></li><li><strong>Gaussian splatting</strong> · 4.081.062 Gaussian của lớp vật thể cho đoạn hành trình từ giây 85 đến 140. <a href="https://github.com/xulytiengviet/RealMap/blob/main/pipeline/stitch/REPORT-v5.md">Nguồn</a></li><li><strong>Mặt đường</strong> · Atlas mặt đường đạt 1–2 cm/texel. Trong phần bề mặt được phủ ở phạm vi 40 m, 53,1% diện tích được dự đoán. <a href="https://github.com/xulytiengviet/RealMap/blob/main/pipeline/groundtex/REPORT-V6.md">Nguồn</a></li><li><strong>Phương tiện</strong> · 23 đoạn theo dõi chuyển động và 9 mô hình cố định. Xe bị che khuất hoặc mất dấu có thể xuất hiện thành nhiều đoạn theo dõi. <a href="https://github.com/xulytiengviet/RealMap/blob/main/pipeline/movers/report4/README.md">Nguồn</a></li><li><strong>Góc bám xe tạo sinh</strong> · Difix-ref dùng ảnh dựng và ảnh tham chiếu để phục hồi một bước ở chế độ ngoại tuyến. Có thể dừng video đối chiếu để kiểm tra vạch đường, bầu trời và chữ trên biển. <a href="https://github.com/xulytiengviet/RealMap/blob/main/pipeline/genfill/REPORT.md">Nguồn</a></li></ol><p>Đám mây điểm tương tác là mẫu stereo tại giây 112. Video bám xe và video đối chiếu được dựng trước. Các chỉ số bên trên thuộc báo cáo của chuyến mẫu.</p></details></main>
 <footer>Dữ liệu và kết quả dựng cảnh từ dashsplat · Ryan Vogel. Bản demo nghiên cứu độc lập.</footer>
-<script src="sample.js"></script><script src="app.js"></script>
+<script src="inspect.js"></script><script src="sample.js"></script><script src="app.js"></script>
 </html>
